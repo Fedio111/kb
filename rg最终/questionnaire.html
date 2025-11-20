@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no" />
+    <title>数据问卷</title>
+    <script src="js/mui.min.js"></script>
+    <link href="css/mui.min.css" rel="stylesheet"/>
+    <style>
+        .range-container {
+            padding: 15px;
+        }
+        .range-title {
+            margin-bottom: 10px;
+            color: #333;
+        }
+        .range-pair {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        .range-item {
+            width: 48%;
+        }
+        .range-item label {
+            display: block;
+            margin-bottom: 5px;
+            color: #666;
+            font-size: 14px;
+        }
+        .range-slider {
+            width: 100%;
+            margin: 10px 0;
+        }
+        .range-value {
+            text-align: center;
+            padding: 5px;
+            background-color: #f5f5f5;
+            border-radius: 4px;
+            font-weight: bold;
+        }
+        .input-item {
+            margin: 15px;
+        }
+        .case-specific {
+            display: none;
+        }
+    </style>
+    <script type="text/javascript" charset="utf-8">
+        mui.init();
+        
+        let caseType = '';
+        
+        mui.plusReady(function() {
+            const self = plus.webview.currentWebview();
+            caseType = self.caseType || '';
+            
+            if (caseType && document.getElementById(caseType + 'Form')) {
+                document.getElementById(caseType + 'Form').style.display = 'block';
+            } else {
+                mui.toast('未找到对应的病例表单');
+            }
+            
+            // 返回按钮
+            document.getElementById('backBtn').addEventListener('tap', function() {
+                mui.back();
+            });
+            
+            // 初始化滑块
+            initRangeSliders();
+            
+            // 生成报告按钮
+            document.getElementById('generateReportBtn').addEventListener('tap', function() {
+                let data = {};
+                let isValid = true;
+                
+                if (caseType === 'thyroid') {
+                    data = {
+                        caseType: '甲状腺手术',
+                        bloodPressure: `${document.getElementById('systolicValue').textContent}/${document.getElementById('diastolicValue').textContent}`,
+                        calciumLevel: document.getElementById('calciumLevel').value,
+                        vocalCord: document.getElementById('vocalCord').value,
+                        woundHealing: document.getElementById('woundHealing').value
+                    };
+                    isValid = !!data.calciumLevel && !!data.vocalCord && !!data.woundHealing;
+                } else if (caseType === 'hemiplegia') {
+                    data = {
+                        caseType: '偏瘫',
+                        muscleStrength: document.getElementById('muscleStrengthValue').textContent,
+                        jointActivity: document.getElementById('jointActivityValue').textContent,
+                        balanceAbility: document.getElementById('balanceAbilityValue').textContent,
+                        dailyActivity: document.getElementById('dailyActivity').value
+                    };
+                    isValid = !!data.dailyActivity;
+                } else {
+                    mui.toast('未知病例类型');
+                    return;
+                }
+                
+                if (!isValid) {
+                    mui.toast('请填写完整信息');
+                    return;
+                }
+                
+                mui.toast('正在生成报告...');
+                
+                setTimeout(() => {
+                    mui.openWindow({
+                        url: 'data_table.html',
+                        id: 'data_table.html',
+                        extras: { data: data },
+                        styles: { top: '0px', bottom: '0px' }
+                    });
+                }, 1500);
+            });
+        });
+        
+        // 初始化滑块
+        function initRangeSliders() {
+            // 血压滑块（甲状腺）
+            const systolicSlider = document.getElementById('systolicSlider');
+            const systolicValue = document.getElementById('systolicValue');
+            if (systolicSlider && systolicValue) {
+                systolicSlider.addEventListener('input', function() {
+                    systolicValue.textContent = this.value;
+                });
+            }
+            
+            const diastolicSlider = document.getElementById('diastolicSlider');
+            const diastolicValue = document.getElementById('diastolicValue');
+            if (diastolicSlider && diastolicValue) {
+                diastolicSlider.addEventListener('input', function() {
+                    diastolicValue.textContent = this.value;
+                });
+            }
+            
+            // 肌力滑块（偏瘫）
+            const muscleStrengthSlider = document.getElementById('muscleStrengthSlider');
+            const muscleStrengthValue = document.getElementById('muscleStrengthValue');
+            if (muscleStrengthSlider && muscleStrengthValue) {
+                muscleStrengthSlider.addEventListener('input', function() {
+                    muscleStrengthValue.textContent = this.value;
+                });
+            }
+            
+            // 关节活动度滑块（偏瘫）
+            const jointActivitySlider = document.getElementById('jointActivitySlider');
+            const jointActivityValue = document.getElementById('jointActivityValue');
+            if (jointActivitySlider && jointActivityValue) {
+                jointActivitySlider.addEventListener('input', function() {
+                    jointActivityValue.textContent = this.value;
+                });
+            }
+            
+            // 平衡能力滑块（偏瘫）
+            const balanceAbilitySlider = document.getElementById('balanceAbilitySlider');
+            const balanceAbilityValue = document.getElementById('balanceAbilityValue');
+            if (balanceAbilitySlider && balanceAbilityValue) {
+                balanceAbilitySlider.addEventListener('input', function() {
+                    balanceAbilityValue.textContent = this.value;
+                });
+            }
+        }
+    </script>
+</head>
+<body>
+    <header class="mui-bar mui-bar-nav">
+        <button id="backBtn" class="mui-btn mui-btn-link mui-icon mui-icon-left-nav mui-pull-left"></button>
+        <h1 class="mui-title">数据问卷</h1>
+    </header>
+    
+    <div class="mui-content" style="padding-top: 44px; padding-bottom: 60px;">
+        <!-- 甲状腺手术表单 -->
+        <div id="thyroidForm" class="case-specific">
+            <div class="mui-card" style="margin: 15px;">
+                <div class="range-container">
+                    <h4 class="range-title">血压 (mmHg)</h4>
+                    <div class="range-pair">
+                        <div class="range-item">
+                            <label>收缩压</label>
+                            <input type="range" id="systolicSlider" class="range-slider" min="80" max="200" value="120">
+                            <div class="range-value" id="systolicValue">120</div>
+                        </div>
+                        <div class="range-item">
+                            <label>舒张压</label>
+                            <input type="range" id="diastolicSlider" class="range-slider" min="50" max="120" value="80">
+                            <div class="range-value" id="diastolicValue">80</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="mui-card" style="margin: 15px;">
+                <div class="mui-input-group">
+                    <div class="mui-input-row">
+                        <label>血钙水平 (mmol/L)</label>
+                        <input type="number" id="calciumLevel" placeholder="请输入血钙水平" step="0.01" min="1" max="4">
+                    </div>
+                </div>
+            </div>
+			
+			<div class="mui-card" style="margin: 15px;">
+			    <div class="mui-input-group">
+			        <div class="mui-input-row">
+			            <label>体重 (kg)</label>
+			            <input type="number" id="calciumLevel" placeholder="请输入体重" step="0.1" min="30" max="125">
+			        </div>
+			    </div>
+			</div>
+			
+			<div class="mui-card" style="margin: 15px;">
+			    <div class="mui-input-group">
+			        <div class="mui-input-row">
+			            <label>体温 (℃)</label>
+			            <input type="number" id="calciumLevel" placeholder="请输入体温" step="0.1" min="35" max="45">
+			        </div>
+			    </div>
+			</div>
+            
+            <div class="mui-card" style="margin: 15px;">
+                <div class="mui-input-group">
+                    <div class="mui-input-row">
+                        <label>声带情况</label>
+                        <select id="vocalCord" class="mui-select">
+                            <option value="">请选择</option>
+                            <option value="正常">正常</option>
+                            <option value="轻度嘶哑">轻度嘶哑</option>
+                            <option value="中度嘶哑">中度嘶哑</option>
+                            <option value="重度嘶哑">重度嘶哑</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+			
+			<div class="mui-card" style="margin: 15px;">
+			    <div class="mui-input-group">
+			        <div class="mui-input-row">
+			            <label>局部肿胀情况</label>
+			            <select id="vocalCord" class="mui-select">
+			                <option value="">请选择</option>
+			                <option value="有新的肿包出现">有新的肿包出现</option>
+			                <option value="肿包变大">轻度嘶哑</option>
+			                <option value="肿包消退">肿包消退</option>
+			                <option value="无明显变化">无明显变化</option>
+			            </select>
+			        </div>
+			    </div>
+			</div>
+            
+            <div class="mui-card" style="margin: 15px;">
+                <div class="mui-input-group">
+                    <div class="mui-input-row">
+                        <label>伤口愈合情况</label>
+                        <select id="woundHealing" class="mui-select">
+                            <option value="">请选择</option>
+                            <option value="甲级愈合">甲级愈合（愈合优良）</option>
+                            <option value="乙级愈合">乙级愈合（有炎症反应）</option>
+                            <option value="丙级愈合">丙级愈合（化脓感染）</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 偏瘫表单 -->
+        <div id="hemiplegiaForm" class="case-specific">
+            <div class="mui-card" style="margin: 15px;">
+                <div class="range-container">
+                    <h4 class="range-title">肌力评估 (0-5级)</h4>
+                    <div class="range-item">
+                        <input type="range" id="muscleStrengthSlider" class="range-slider" min="0" max="5" value="3">
+                        <div class="range-value" id="muscleStrengthValue">3</div>
+                        <div style="display: flex; justify-content: space-between; font-size: 12px; color: #999;">
+                            <span>完全瘫痪</span>
+                            <span>正常肌力</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="mui-card" style="margin: 15px;">
+                <div class="range-container">
+                    <h4 class="range-title">关节活动度 (%)</h4>
+                    <div class="range-item">
+                        <input type="range" id="jointActivitySlider" class="range-slider" min="0" max="100" value="50">
+                        <div class="range-value" id="jointActivityValue">50</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="mui-card" style="margin: 15px;">
+                <div class="range-container">
+                    <h4 class="range-title">平衡能力 (0-10分)</h4>
+                    <div class="range-item">
+                        <input type="range" id="balanceAbilitySlider" class="range-slider" min="0" max="10" value="5">
+                        <div class="range-value" id="balanceAbilityValue">5</div>
+                    </div>
+                </div>
+            </div>
+			
+			<div class="mui-card" style="margin: 15px;">
+						    <div class="mui-input-group">
+						        <div class="mui-input-row">
+						            <label>空腹血糖 (mmol/L)</label>
+						            <input type="number" id="calciumLevel" placeholder="请输入血糖" step="0.1" min="2" max="10">
+						        </div>
+						    </div>
+						</div>
+						
+			<div class="mui-card" style="margin: 15px;">
+									    <div class="mui-input-group">
+									        <div class="mui-input-row">
+									            <label>餐后2h血糖 (mmol/L)</label>
+									            <input type="number" id="calciumLevel" placeholder="请输入血糖" step="0.1" min="2" max="10">
+									        </div>
+									    </div>
+									</div>
+			
+			<div class="mui-card" style="margin: 15px;">
+			                <div class="mui-input-group">
+			                    <div class="mui-input-row">
+			                        <label>神经功能缺损评分</label>
+			                        <select id="dailyActivity" class="mui-select">
+			                            <option value="">请选择</option>
+			                            <option value="0 分：无缺损">0 分：无缺损</option>
+			                            <option value="1-4 分：轻度卒中">1-4 分：轻度卒中</option>
+			                            <option value="5-15 分：中度卒中">5-15 分：中度卒中</option>
+			                            <option value="16-20 分：中重度卒中">16-20 分：中重度卒中</option>
+										<option value="21-42 分：重度卒中">21-42 分：重度卒中</option>
+			                        </select>
+			                    </div>
+			                </div>
+			        </div>
+			
+			<div class="mui-card" style="margin: 15px;">
+			                <div class="mui-input-group">
+			                    <div class="mui-input-row">
+			                        <label>病痛部位感觉</label>
+			                        <select id="dailyActivity" class="mui-select">
+			                            <option value="">请选择</option>
+			                            <option value="有较大感觉">有较大感觉</option>
+			                            <option value="有轻微感觉">有轻微感觉</option>
+										<option value="无感觉">无感觉</option>
+			                        </select>
+			                    </div>
+			                </div>
+			        </div>
+					
+            
+            <div class="mui-card" style="margin: 15px;">
+                <div class="mui-input-group">
+                    <div class="mui-input-row">
+                        <label>日常活动能力</label>
+                        <select id="dailyActivity" class="mui-select">
+                            <option value="">请选择</option>
+                            <option value="完全自理">完全自理</option>
+                            <option value="部分依赖">部分依赖辅助</option>
+                            <option value="重度依赖">重度依赖他人</option>
+                            <option value="完全不能自理">完全不能自理</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="mui-bar mui-bar-footer" style="background-color: #fff; padding: 10px;">
+        <button id="generateReportBtn" class="mui-btn mui-btn-primary mui-btn-block">生成报告</button>
+    </div>
+</body>
+</html>

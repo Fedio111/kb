@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no" />
+    <title>数据表</title>
+    <script src="js/mui.min.js"></script>
+    <link href="css/mui.min.css" rel="stylesheet"/>
+    <style>
+        /* 统一基础样式 */
+        .mui-content {
+            padding-top: 44px;
+            padding-bottom: 60px; /* 预留底部按钮空间 */
+            background-color: #f5f5f5;
+        }
+
+        /* 数据容器样式 */
+        .data-container {
+            margin: 15px;
+            padding: 15px;
+            background-color: #fff;
+            border-radius: 8px;
+            box-shadow: 0 1px 6px rgba(0,0,0,0.1);
+        }
+        .data-title {
+            text-align: center;
+            margin-bottom: 20px;
+            color: #333;
+            font-size: 18px;
+            font-weight: bold;
+        }
+        .data-list {
+            margin-bottom: 15px;
+            transition: max-height 0.3s ease;
+            overflow: hidden;
+            max-height: 500px; /* 初始最大高度 */
+        }
+        .data-list.collapsed {
+            max-height: 200px; /* 收起时高度 */
+        }
+        .data-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 0; /* 增加内边距提升可读性 */
+            border-bottom: 1px solid #eee;
+        }
+        .data-item:last-child {
+            border-bottom: none;
+        }
+        .data-label {
+            color: #666;
+            font-size: 15px;
+        }
+        .data-value {
+            color: #333;
+            font-size: 15px;
+            font-weight: bold;
+        }
+
+        /* 查看更多按钮 */
+        #showMoreBtn {
+            color: #007aff;
+            padding: 5px 10px;
+            margin-top: 10px;
+        }
+        #showMoreBtn:hover {
+            opacity: 0.8;
+        }
+
+        /* 报告区域 */
+        .report-container {
+            margin: 15px;
+            padding: 15px;
+            background-color: #fff;
+            border-radius: 8px;
+            box-shadow: 0 1px 6px rgba(0,0,0,0.1);
+            line-height: 1.6;
+            color: #333;
+            font-size: 15px;
+        }
+        .report-container p {
+            margin: 0;
+            text-align: justify;
+        }
+        .report-title {
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: #007aff;
+        }
+
+        /* AI建议区域（与trend_chart.html保持一致） */
+        .ai-suggestion {
+            margin: 15px;
+            padding: 15px;
+            background-color: #f0f7ff;
+            border-radius: 8px;
+            box-shadow: 0 1px 6px rgba(0,0,0,0.1);
+            line-height: 1.6;
+            color: #333;
+            border-left: 4px solid #007aff;
+        }
+        .ai-title {
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: #007aff;
+            display: flex;
+            align-items: center;
+        }
+        .ai-title .mui-icon {
+            margin-right: 5px;
+        }
+
+        /* 底部按钮 */
+        .mui-bar-footer {
+            background-color: #fff;
+            padding: 10px;
+        }
+        #confirmBtn {
+            width: 100%;
+        }
+
+        /* 响应式适配 */
+        @media (max-width: 375px) {
+            .data-container, .report-container, .ai-suggestion {
+                margin: 10px;
+                padding: 12px;
+            }
+            .data-title, .report-title {
+                font-size: 17px;
+            }
+            .mui-bar-footer {
+                padding: 8px;
+            }
+        }
+
+        /* 导航栏样式 */
+        .mui-bar-nav {
+            background-color: #007aff;
+        }
+        .mui-bar-nav .mui-title,
+        .mui-bar-nav .mui-btn-link {
+            color: #fff;
+        }
+    </style>
+    <script type="text/javascript" charset="utf-8">
+        mui.init();
+        
+        mui.plusReady(function() {
+            // 返回按钮
+            document.getElementById('backBtn').addEventListener('tap', function() {
+                mui.back();
+            });
+            
+            // 确认按钮
+            document.getElementById('confirmBtn').addEventListener('tap', function() {
+                mui.toast('已确认查看报告');
+                mui.openWindow({
+                    url: 'index.html',
+                    id: 'index.html',
+                    styles: { top: '0px', bottom: '0px' }
+                });
+            });
+
+            // 查看更多/收起功能
+            const showMoreBtn = document.getElementById('showMoreBtn');
+            const dataList = document.querySelector('.data-list');
+            let isExpanded = false;
+
+            // 初始收起长列表（如果数据项超过4条）
+            if (dataList.children.length > 4) {
+                dataList.classList.add('collapsed');
+            } else {
+                // 数据项较少时隐藏按钮
+                showMoreBtn.style.display = 'none';
+            }
+
+            showMoreBtn.addEventListener('tap', function() {
+                isExpanded = !isExpanded;
+                if (isExpanded) {
+                    dataList.classList.remove('collapsed');
+                    showMoreBtn.innerHTML = '收起 <span class="mui-icon mui-icon-arrowup"></span>';
+                } else {
+                    dataList.classList.add('collapsed');
+                    showMoreBtn.innerHTML = '查看更多 <span class="mui-icon mui-icon-arrowdown"></span>';
+                }
+            });
+        });
+    </script>
+</head>
+<body>
+    <!-- 顶部导航栏 -->
+    <header class="mui-bar mui-bar-nav">
+        <button id="backBtn" class="mui-btn mui-btn-link mui-icon mui-icon-left-nav mui-pull-left"></button>
+        <h1 class="mui-title">数据表</h1>
+    </header>
+    
+    <!-- 页面内容 -->
+    <div class="mui-content">
+        <!-- 数据列表区域 -->
+        <div class="data-container">
+            <div class="data-title">数据详情</div>
+            <div class="data-list">
+                <div class="data-item">
+                    <span class="data-label">时间点</span>
+                    <span class="data-value">6</span>
+                </div>
+                <div class="data-item">
+                    <span class="data-label">A 类型数据</span>
+                    <span class="data-value">60</span>
+                </div>
+                <div class="data-item">
+                    <span class="data-label">B 类型数据</span>
+                    <span class="data-value">35</span>
+                </div>
+                <div class="data-item">
+                    <span class="data-label">时间点</span>
+                    <span class="data-value">12</span>
+                </div>
+                <div class="data-item">
+                    <span class="data-label">A 类型数据</span>
+                    <span class="data-value">55</span>
+                </div>
+                <div class="data-item">
+                    <span class="data-label">B 类型数据</span>
+                    <span class="data-value">40</span>
+                </div>
+            </div>
+            <button class="mui-btn mui-btn-link mui-pull-right" id="showMoreBtn">
+                查看更多 <span class="mui-icon mui-icon-arrowdown"></span>
+            </button>
+        </div>
+        
+        <!-- 报告区域 -->
+        <div class="report-container">
+            <div class="report-title">报告分析</div>
+            <p>个人血压监测数据报告（每 2 小时）：A 血压在监测时间段内整体处于正常范围，波动较小；B 血压有一定波动，其中在 [具体时间] 等时刻有轻微升高，为后续健康监测提供参考。</p>
+        </div>
+
+        <!-- 新增AI建议区域（与其他页面保持风格一致） -->
+        <div class="ai-suggestion">
+            <div class="ai-title">
+                <span class="mui-icon mui-icon-lightbulb"></span>
+                AI健康建议
+            </div>
+            <p>1. 建议保持规律监测频率，重点关注B类型数据波动时段的饮食和活动状态</p>
+            <p>2. 若B类型数据持续升高，建议咨询医生调整监测方案</p>
+            <p>3. 日常注意低盐饮食，每日适当运动30分钟有助于血压稳定</p>
+        </div>
+    </div>
+    
+    <!-- 底部按钮 -->
+    <div class="mui-bar mui-bar-footer">
+        <button id="confirmBtn" class="mui-btn mui-btn-primary">确认</button>
+    </div>
+</body>
+</html>

@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no" />
+    <title>登录界面</title>
+    <script src="js/mui.min.js"></script>
+    <link href="css/mui.min.css" rel="stylesheet"/>
+    <script type="text/javascript" charset="utf-8">
+        mui.init();
+        
+        // 绑定按钮事件
+        mui.plusReady(function() {
+            document.getElementById('loginBtn').addEventListener('tap', function() {
+                // 登录逻辑
+                const account = document.getElementById('account').value;
+                const password = document.getElementById('password').value;
+                mui.toast('登录中...');
+                mui.openWindow({
+                    url: 'index.html', // 目标页面地址
+                    id: 'index.html', // 目标页面标识
+                    styles: {
+                        top: '0px', // 新页面顶部位置
+                        bottom: '0px' // 新页面底部位置
+                    }
+                });
+            });
+            
+            document.getElementById('registerBtn').addEventListener('tap', function() {
+                mui.toast('跳转到注册页面');
+                // 跳转到注册页面
+                mui.openWindow({
+                    url: 'register.html', // 目标页面地址
+                    id: 'register.html', // 目标页面标识
+                    styles: {
+                        top: '0px', // 新页面顶部位置
+                        bottom: '0px' // 新页面底部位置
+                    }
+                });
+            });
+            
+            document.getElementById('forgetBtn').addEventListener('tap', function() {
+                mui.toast('跳转到忘记密码页面');
+                // 跳转到忘记密码页面
+				mui.openWindow({
+					url:'forgetpassword.html',
+					id:'forgetpassword.html',
+					styles: {
+					    top: '0px', // 新页面顶部位置
+					    bottom: '0px' // 新页面底部位置
+					}
+				})
+            });
+        });
+    </script>
+</head>
+<body>
+    <!-- 页面内容不变 -->
+    <div class="mui-content" style="padding-top: 50px;">
+        <!-- 头像区域 -->
+        <div class="mui-text-center" style="margin: 30px 0;">
+            <img src="" style="width: 100px; height: 100px; border-radius: 50%;" />
+        </div>
+        
+        <!-- 表单区域 -->
+        <div class="mui-card" style="margin: 15px;">
+            <div class="mui-input-group">
+                <!-- 账号输入框 -->
+                <div class="mui-input-row">
+                    <label>账号</label>
+                    <input type="text" id="account" placeholder="请输入账号" class="mui-input-clear">
+                </div>
+                
+                <!-- 密码输入框 -->
+                <div class="mui-input-row">
+                    <label>密码</label>
+                    <input type="password" id="password" placeholder="请输入密码" class="mui-input-password">
+                </div>
+            </div>
+        </div>
+        
+        <!-- 登录按钮 -->
+        <div class="mui-content-padded" style="margin: 20px 15px;">
+            <button id="loginBtn" class="mui-btn mui-btn-primary mui-btn-block" style="background-color: green;">登录</button>
+        </div>
+        
+        <!-- 辅助按钮 -->
+        <div class="mui-row" style="margin: 10px 15px;">
+            <div class="mui-col-xs-6 mui-text-left">
+                <button id="registerBtn" class="mui-btn mui-btn-link">注册</button>
+            </div>
+            <div class="mui-col-xs-6 mui-text-right">
+                <button id="forgetBtn" class="mui-btn mui-btn-link">忘记密码？</button>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

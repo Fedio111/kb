@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no" />
+    <title>病例调查</title>
+    <script src="js/mui.min.js"></script>
+    <link href="css/mui.min.css" rel="stylesheet"/>
+    <script type="text/javascript" charset="utf-8">
+        mui.init();
+        
+        mui.plusReady(function() {
+            // 返回按钮点击事件
+            document.getElementById('backBtn').addEventListener('tap', function() {
+                mui.back();
+            });
+            
+            // 生成问卷按钮点击事件
+            document.getElementById('generateBtn').addEventListener('tap', function() {
+                const selectedCase = document.getElementById('caseSelect').value;
+                if (!selectedCase) {
+                    mui.toast('请选择病例');
+                    return;
+                }
+                mui.toast('正在生成问卷...');
+                // 实际应用中可根据选择的病例生成对应的问卷页面
+                 mui.openWindow({
+                     url: 'questionnaire.html',
+                     id: 'questionnaire.html',
+                    extras: {
+                         caseType: selectedCase
+                     }
+                 });
+            });
+        });
+    </script>
+</head>
+<body>
+    <!-- 顶部导航栏 -->
+    <header class="mui-bar mui-bar-nav">
+        <button id="backBtn" class="mui-btn mui-btn-link mui-icon mui-icon-left-nav mui-pull-left"></button>
+        <h1 class="mui-title">病例调查</h1>
+    </header>
+    
+    <!-- 页面内容 -->
+    <div class="mui-content" style="padding-top: 44px; padding-bottom: 60px;">
+        <div class="mui-card" style="margin: 15px;">
+            <div class="mui-input-group">
+                <!-- 病例选择下拉框 -->
+                <!-- 病例选择下拉框 -->
+                <div class="mui-input-row">
+                    <label>选择康复类型</label>
+                    <select id="caseSelect" class="mui-select">
+                        <option value="">请选择</option>
+                        <option value="thyroid">甲状腺手术</option>
+                        <option value="hemiplegia">偏瘫</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 底部按钮 -->
+    <div class="mui-bar mui-bar-footer" style="background-color: #fff; padding: 10px;">
+        <button id="generateBtn" class="mui-btn mui-btn-primary mui-btn-block" style="background-color: green;">生成问卷</button>
+    </div>
+</body>
+</html>

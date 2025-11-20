@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no" />
+    <title>康复趋势分析</title>
+    <script src="js/mui.min.js"></script>
+    <link href="css/mui.min.css" rel="stylesheet"/>
+    <style>
+        .mui-content {
+            padding-top: 44px;
+            background-color: #f5f5f5;
+        }
+        .header {
+            text-align: center;
+            padding: 20px 15px;
+        }
+        .header h1 {
+            color: #333;
+            font-size: 20px;
+            margin-bottom: 10px;
+        }
+        .header p {
+            color: #666;
+            font-size: 14px;
+        }
+        .case-type-container {
+            padding: 15px;
+        }
+        .case-type-item {
+            background-color: white;
+            padding: 15px;
+            margin-bottom: 15px;
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+        .case-type-item h4 {
+            margin: 0 0 5px 0;
+            color: #333;
+        }
+        .case-type-item p {
+            margin: 0;
+            color: #666;
+            font-size: 14px;
+        }
+    </style>
+    <script type="text/javascript" charset="utf-8">
+        mui.init();
+        
+        mui.plusReady(function() {
+            // 返回按钮
+            document.getElementById('backBtn').addEventListener('tap', function() {
+                mui.back();
+            });
+            
+            // 甲状腺趋势分析
+            document.getElementById('thyroidTrend').addEventListener('tap', function() {
+                mui.openWindow({
+                    url: 'trend_chart.html',
+                    id: 'trend_chart.html',
+                    extras: { caseType: '甲状腺手术' },
+                    styles: { top: '0px', bottom: '0px' }
+                });
+            });
+            
+            // 偏瘫趋势分析
+            document.getElementById('hemiplegiaTrend').addEventListener('tap', function() {
+                mui.openWindow({
+                    url: 'trend_chart.html',
+                    id: 'trend_chart.html',
+                    extras: { caseType: '偏瘫' },
+                    styles: { top: '0px', bottom: '0px' }
+                });
+            });
+        });
+    </script>
+</head>
+<body>
+    <header class="mui-bar mui-bar-nav">
+        <button id="backBtn" class="mui-btn mui-btn-link mui-icon mui-icon-left-nav mui-pull-left"></button>
+        <h1 class="mui-title">康复趋势分析</h1>
+    </header>
+    
+    <div class="mui-content">
+        <div class="header">
+            <h1>选择趋势分析类型</h1>
+            <p>查看不同病例类型的康复变化趋势</p>
+        </div>
+        
+        <div class="case-type-container">
+            <div class="case-type-item" id="thyroidTrend">
+                <h4>甲状腺手术康复趋势</h4>
+                <p>分析血压、血钙等指标的变化趋势</p>
+            </div>
+            
+            <div class="case-type-item" id="hemiplegiaTrend">
+                <h4>偏瘫康复趋势</h4>
+                <p>分析肌力、关节活动度等指标的变化趋势</p>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

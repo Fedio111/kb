@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no" />
+    <title>数据表</title>
+    <script src="js/mui.min.js"></script>
+    <link href="css/mui.min.css" rel="stylesheet"/>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        .data-container {
+            margin: 15px;
+            padding: 15px;
+            background-color: #fff;
+            border-radius: 8px;
+            box-shadow: 0 1px 6px rgba(0,0,0,0.1);
+        }
+        .data-title {
+            text-align: center;
+            margin-bottom: 20px;
+            color: #333;
+            font-size: 18px;
+            font-weight: bold;
+        }
+        .data-list {
+            margin-bottom: 15px;
+        }
+        .data-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #eee;
+        }
+        .data-item:last-child {
+            border-bottom: none;
+        }
+        .data-label {
+            color: #666;
+        }
+        .data-value {
+            font-weight: bold;
+        }
+        .report-container {
+            margin: 15px;
+            padding: 15px;
+            background-color: #fff;
+            border-radius: 8px;
+            box-shadow: 0 1px 6px rgba(0,0,0,0.1);
+            line-height: 1.6;
+            color: #333;
+        }
+        .report-title {
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: #007aff;
+        }
+        .chart-container {
+            margin: 15px;
+            padding: 15px;
+            background-color: #fff;
+            border-radius: 8px;
+            box-shadow: 0 1px 6px rgba(0,0,0,0.1);
+        }
+        canvas {
+            width: 100% !important;
+            height: 250px !important;
+        }
+        .ai-suggestion {
+            margin: 15px;
+            padding: 15px;
+            background-color: #f0f7ff;
+            border-radius: 8px;
+            box-shadow: 0 1px 6px rgba(0,0,0,0.1);
+            line-height: 1.6;
+            color: #333;
+            border-left: 4px solid #007aff;
+        }
+        .ai-title {
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: #007aff;
+            display: flex;
+            align-items: center;
+        }
+        .ai-title .mui-icon {
+            margin-right: 5px;
+        }
+    </style>
+    <script type="text/javascript" charset="utf-8">
+        mui.init();
+        
+        mui.plusReady(function() {
+            const self = plus.webview.currentWebview();
+            const reportData = self.data || {};
+            const isHistory = self.isHistory || false; // 判断是否为历史报告
+            
+            // 更新页面标题
+            if (reportData.caseType) {
+                document.querySelector('.mui-title').textContent = reportData.caseType + '报告';
+            }
+            
+            // 填充数据
+            populateData(reportData);
+            // 生成图表
+            generateCharts(reportData);
+            // 生成AI建议
+            generateAiSuggestions(reportData);
+            
+            // 如果是历史报告，隐藏保存按钮
+            if (isHistory) {
+                document.getElementById('saveReportBtn').style.display = 'none';
+            }
+            
+            // 返回按钮
+            document.getElementById('backBtn').addEventListener('tap', function() {
+                mui.back();
+            });
+            
+            // 确认按钮
+            document.getElementById('confirmBtn').addEventListener('tap', function() {
+                mui.toast('已确认查看报告');
+                mui.openWindow({
+                    url: 'index.html',
+                    id: 'index.html',
+                    styles: { top: '0px', bottom: '0px' }
+                });
+            });
+            
+            // 查看更多按钮
+            document.getElementById('showMoreBtn').addEventListener('tap', function() {
+                const moreData = document.getElementById('moreData');
+                if (moreData.style.display === 'none' || moreData.style.display === '') {
+                    moreData.style.display = 'block';
+                    this.innerHTML = '收起 <span class="mui-icon mui-icon-arrowup"></span>';
+                } else {
+                    moreData.style.display = 'none';
+                    this.innerHTML = '查看更多 <span class="mui-icon mui-icon-arrowdown"></span>';
+                }
+            });
+            
+            // 保存报告按钮
+            document.getElementById('saveReportBtn').addEventListener('tap', function() {
+                if (!reportData || Object.keys(reportData).length === 0) {
+                    mui.toast('没有可保存的报告数据');
+                    return;
+                }
+                
+                // 为报告添加唯一标识和时间戳
+                const reportToSave = {
+                    id: 'report_' + Date.now(),
+                    timestamp: new Date().toLocaleString(),
+                    data: reportData
+                };
+                
+                // 从本地存储获取历史报告
+                let historyReports = JSON.parse(localStorage.getItem('historyReports') || '[]');
+                
+                // 添加新报告（最新的放前面）
+                historyReports.unshift(reportToSave);
+                
+                // 限制最多保存10条
+                if (historyReports.length > 10) {
+                    historyReports = historyReports.slice(0, 10);
+                }
+                
+                // 保存到本地存储
+                localStorage.setItem('historyReports', JSON.stringify(historyReports));
+                mui.toast('报告保存成功');
+            });
+        });
+        
+        // 填充数据到页面
+        function populateData(data) {
+            const dataList = document.querySelector('.data-list');
+            dataList.innerHTML = '';
+            
+            if (data.caseType === '甲状腺手术') {
+                addDataItem(dataList, '血压', data.bloodPressure + ' mmHg');
+                addDataItem(dataList, '血钙水平', data.calciumLevel + ' mmol/L');
+                addDataItem(dataList, '声带情况', data.vocalCord);
+                
+                const moreData = document.getElementById('moreData');
+                moreData.innerHTML = '';
+                addDataItem(moreData, '伤口愈合情况', data.woundHealing || '未填写');
+                
+                document.querySelector('.report-container p').textContent = 
+                    `甲状腺手术后监测报告：血压${data.bloodPressure}mmHg处于${
+                        (parseInt(data.bloodPressure.split('/')[0]) < 140) ? '正常' : '偏高'
+                    }范围，血钙水平${data.calciumLevel}mmol/L，声带情况${data.vocalCord}。`;
+            } else if (data.caseType === '偏瘫') {
+                addDataItem(dataList, '肌力评估', data.muscleStrength + '级');
+                addDataItem(dataList, '关节活动度', data.jointActivity + '%');
+                addDataItem(dataList, '平衡能力', data.balanceAbility + '分');
+                
+                const moreData = document.getElementById('moreData');
+                moreData.innerHTML = '';
+                addDataItem(moreData, '日常活动能力', data.dailyActivity || '未填写');
+                
+                document.querySelector('.report-container p').textContent = 
+                    `偏瘫康复监测报告：肌力评估${data.muscleStrength}级，关节活动度${data.jointActivity}%，平衡能力${data.balanceAbility}分。${
+                        (parseInt(data.muscleStrength) >= 3) ? '肌力恢复情况较好' : '肌力仍需加强训练'
+                    }，建议继续坚持康复训练。`;
+            }
+        }
+        
+        // 添加数据项
+        function addDataItem(container, label, value) {
+            const item = document.createElement('div');
+            item.className = 'data-item';
+            item.innerHTML = `
+                <span class="data-label">${label}</span>
+                <span class="data-value">${value}</span>
+            `;
+            container.appendChild(item);
+        }
+        
+        // 生成图表
+        function generateCharts(data) {
+            const ctx = document.getElementById('reportChart').getContext('2d');
+            
+            if (data.caseType === '甲状腺手术') {
+                const bloodPressure = data.bloodPressure.split('/').map(Number);
+                
+                new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: ['收缩压', '舒张压', '血钙水平'],
+                        datasets: [{
+                            label: '检测值',
+                            data: [bloodPressure[0], bloodPressure[1], parseFloat(data.calciumLevel)],
+                            backgroundColor: [
+                                'rgba(54, 162, 235, 0.6)',
+                                'rgba(75, 192, 192, 0.6)',
+                                'rgba(153, 102, 255, 0.6)'
+                            ],
+                            borderColor: [
+                                'rgba(54, 162, 235, 1)',
+                                'rgba(75, 192, 192, 1)',
+                                'rgba(153, 102, 255, 1)'
+                            ],
+                            borderWidth: 1
+                        }]
+                    },
+                    options: {
+                        scales: {
+                            y: { beginAtZero: false, title: { display: true, text: '数值' } }
+                        },
+                        plugins: { title: { display: true, text: '甲状腺手术康复指标' } }
+                    }
+                });
+            } else if (data.caseType === '偏瘫') {
+                new Chart(ctx, {
+                    type: 'radar',
+                    data: {
+                        labels: ['肌力评估', '关节活动度', '平衡能力'],
+                        datasets: [{
+                            label: '当前评估',
+                            data: [
+                                parseInt(data.muscleStrength), 
+                                parseInt(data.jointActivity) / 20,
+                                parseInt(data.balanceAbility) / 2
+                            ],
+                            backgroundColor: 'rgba(255, 99, 132, 0.2)',
+                            borderColor: 'rgba(255, 99, 132, 1)',
+                            pointBackgroundColor: 'rgba(255, 99, 132, 1)'
+                        }, {
+                            label: '目标值',
+                            data: [5, 5, 5],
+                            backgroundColor: 'rgba(54, 162, 235, 0.2)',
+                            borderColor: 'rgba(54, 162, 235, 1)',
+                            pointBackgroundColor: 'rgba(54, 162, 235, 1)'
+                        }]
+                    },
+                    options: {
+                        scales: { r: { suggestedMin: 0, suggestedMax: 5 } },
+                        plugins: { title: { display: true, text: '偏瘫康复评估对比' } }
+                    }
+                });
+            }
+        }
+        
+        // 生成AI建议
+        function generateAiSuggestions(data) {
+            const suggestionContainer = document.getElementById('aiSuggestionContainer');
+            let suggestions = '';
+            
+            if (data.caseType === '甲状腺手术') {
+                const systolic = parseInt(data.bloodPressure.split('/')[0]);
+                const calcium = parseFloat(data.calciumLevel);
+                
+                suggestions = `<p>1. 血压管理：${systolic < 140 ? '当前血压正常，建议保持低盐饮食' : '血压略高，建议减少盐分摄入，定期监测'}</p>`;
+                suggestions += `<p>2. 钙水平调节：${calcium >= 2.1 && calcium <= 2.6 ? '血钙水平正常，可维持当前饮食' : '血钙水平异常，建议咨询医生调整钙剂补充方案'}</p>`;
+                suggestions += `<p>3. 声带保护：${data.vocalCord === '正常' ? '声带状态良好，可正常交流' : '存在声带问题，建议减少大声说话，必要时进行嗓音训练'}</p>`;
+                suggestions += `<p>4. 伤口护理：保持伤口清洁干燥，${data.woundHealing === '甲级愈合' ? '愈合情况良好' : '需注意观察伤口变化，避免感染'}</p>`;
+            } else if (data.caseType === '偏瘫') {
+                const muscleStrength = parseInt(data.muscleStrength);
+                const jointActivity = parseInt(data.jointActivity);
+                const balanceAbility = parseInt(data.balanceAbility);
+                
+                suggestions = `<p>1. 肌力训练：${muscleStrength >= 3 ? '可进行抗阻训练增强肌力' : '建议先进行被动活动，逐步增加主动训练'}</p>`;
+                suggestions += `<p>2. 关节活动：${jointActivity >= 80 ? '关节活动度良好，注意维持' : '关节活动度不足，建议每天进行关节活动训练2-3次，每次15分钟'}</p>`;
+                suggestions += `<p>3. 平衡训练：${balanceAbility >= 8 ? '平衡能力较好，可尝试单腿站立训练' : '平衡能力较弱，建议从坐位平衡开始，逐步过渡到站立平衡训练'}</p>`;
+                suggestions += `<p>4. 日常活动：根据${data.dailyActivity}情况，制定个性化生活能力训练计划，逐步提高自理能力</p>`;
+            }
+            
+            suggestionContainer.innerHTML = suggestions;
+        }
+    </script>
+</head>
+<body>
+    <header class="mui-bar mui-bar-nav">
+        <button id="backBtn" class="mui-btn mui-btn-link mui-icon mui-icon-left-nav mui-pull-left"></button>
+        <h1 class="mui-title">数据表</h1>
+    </header>
+    
+    <div class="mui-content" style="padding-top: 44px; padding-bottom: 60px;">
+        <div class="data-container">
+            <div class="data-title">数据详情</div>
+            <div class="data-list"></div>
+            <div class="data-list" id="moreData" style="display: none;"></div>
+            <button class="mui-btn mui-btn-link mui-pull-right" id="showMoreBtn">
+                查看更多 <span class="mui-icon mui-icon-arrowdown"></span>
+            </button>
+        </div>
+        
+        <div class="chart-container">
+            <div class="data-title">数据可视化</div>
+            <canvas id="reportChart"></canvas>
+        </div>
+        
+        <div class="report-container">
+            <div class="report-title">报告分析</div>
+            <p id="reportAnalysis">加载报告中...</p>
+        </div>
+        
+        <div class="ai-suggestion">
+            <div class="ai-title">
+                <span class="mui-icon mui-icon-lightbulb"></span>
+                AI康复建议
+            </div>
+            <div id="aiSuggestionContainer"></div>
+        </div>
+    </div>
+    
+    <div class="mui-bar mui-bar-footer" style="background-color: #fff; padding: 10px;">
+        <button id="saveReportBtn" class="mui-btn mui-btn-success mui-btn-block" style="margin-bottom: 10px;">保存报告</button>
+        <button id="confirmBtn" class="mui-btn mui-btn-primary mui-btn-block">确认</button>
+    </div>
+</body>
+</html>

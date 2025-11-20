@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no" />
+    <title>历史报告</title>
+    <script src="js/mui.min.js"></script>
+    <link href="css/mui.min.css" rel="stylesheet"/>
+    <style>
+        .history-container {
+            padding-top: 44px;
+            padding-bottom: 10px;
+        }
+        .report-item {
+            margin: 10px 15px;
+            padding: 15px;
+            background-color: #fff;
+            border-radius: 8px;
+            box-shadow: 0 1px 6px rgba(0,0,0,0.1);
+        }
+        .report-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        .report-type {
+            font-weight: bold;
+            color: #333;
+        }
+        .report-time {
+            font-size: 12px;
+            color: #999;
+        }
+        .report-summary {
+            color: #666;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+        .empty-hint {
+            text-align: center;
+            padding: 50px 15px;
+            color: #999;
+        }
+        .delete-btn {
+            color: #f53f3f;
+            font-size: 14px;
+            margin-top: 10px;
+            text-align: right;
+        }
+    </style>
+    <script type="text/javascript" charset="utf-8">
+        mui.init();
+        
+        mui.plusReady(function() {
+            // 返回按钮
+            document.getElementById('backBtn').addEventListener('tap', function() {
+                mui.back();
+            });
+            
+            // 加载历史报告
+            loadHistoryReports();
+        });
+        
+        // 加载历史报告
+        function loadHistoryReports() {
+            const container = document.getElementById('reportsContainer');
+            const historyReports = JSON.parse(localStorage.getItem('historyReports') || '[]');
+            
+            if (historyReports.length === 0) {
+                container.innerHTML = '<div class="empty-hint">暂无历史报告记录</div>';
+                return;
+            }
+            
+            container.innerHTML = '';
+            
+            // 遍历历史报告
+            historyReports.forEach(report => {
+                const reportItem = document.createElement('div');
+                reportItem.className = 'report-item';
+                reportItem.dataset.id = report.id;
+                
+                // 生成报告摘要
+                let summary = '';
+                if (report.data.caseType === '甲状腺手术') {
+                    summary = `血压: ${report.data.bloodPressure} mmHg，血钙水平: ${report.data.calciumLevel} mmol/L`;
+                } else if (report.data.caseType === '偏瘫') {
+                    summary = `肌力评估: ${report.data.muscleStrength}级，关节活动度: ${report.data.jointActivity}%`;
+                }
+                
+                reportItem.innerHTML = `
+                    <div class="report-header">
+                        <span class="report-type">${report.data.caseType}</span>
+                        <span class="report-time">${report.timestamp}</span>
+                    </div>
+                    <div class="report-summary">${summary}</div>
+                    <div class="delete-btn" onclick="deleteReport('${report.id}')">删除</div>
+                `;
+                
+                // 点击查看报告详情
+                reportItem.addEventListener('tap', function(e) {
+                    if (!e.target.classList.contains('delete-btn')) {
+                        mui.openWindow({
+                            url: 'data_table.html',
+                            id: 'data_table.html',
+                            extras: {
+                                data: report.data,
+                                isHistory: true
+                            }
+                        });
+                    }
+                });
+                
+                container.appendChild(reportItem);
+            });
+        }
+        
+        // 删除报告
+        function deleteReport(id) {
+            mui.confirm('确定要删除这份报告吗？', '提示', ['取消', '确定'], function(e) {
+                if (e.index === 1) {
+                    let historyReports = JSON.parse(localStorage.getItem('historyReports') || '[]');
+                    historyReports = historyReports.filter(report => report.id !== id);
+                    localStorage.setItem('historyReports', JSON.stringify(historyReports));
+                    loadHistoryReports();
+                    mui.toast('报告已删除');
+                }
+            });
+        }
+    </script>
+</head>
+<body>
+    <header class="mui-bar mui-bar-nav">
+        <button id="backBtn" class="mui-btn mui-btn-link mui-icon mui-icon-left-nav mui-pull-left"></button>
+        <h1 class="mui-title">历史报告</h1>
+    </header>
+    
+    <div class="mui-content history-container" id="reportsContainer">
+        <!-- 历史报告会动态填充 -->
+    </div>
+</body>
+</html>

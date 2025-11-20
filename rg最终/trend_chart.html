@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no" />
+    <title>康复趋势图表</title>
+    <script src="js/mui.min.js"></script>
+    <link href="css/mui.min.css" rel="stylesheet"/>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        .mui-content {
+            padding-top: 44px;
+            padding-bottom: 15px;
+            background-color: #f5f5f5;
+        }
+        .chart-container {
+            margin: 15px;
+            padding: 15px;
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 1px 6px rgba(0,0,0,0.1);
+            /* 移除固定高度，避免空白 */
+        }
+        .chart-title {
+            text-align: center;
+            margin-bottom: 15px;
+            color: #333;
+            font-size: 18px;
+            font-weight: bold;
+        }
+        /* 图表基础样式 - 自适应高度 */
+        canvas {
+            width: 100% !important;
+            height: auto !important;
+            min-height: 200px; /* 保证最小显示区域 */
+            max-height: 300px; /* 限制最大高度 */
+        }
+        .trend-analysis {
+            margin: 15px;
+            padding: 15px;
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 1px 6px rgba(0,0,0,0.1);
+            line-height: 1.6;
+        }
+        .analysis-title {
+            color: #007aff;
+            font-weight: bold;
+            margin-bottom: 10px;
+            font-size: 16px;
+        }
+        /* AI建议样式 */
+        .ai-suggestion {
+            margin: 15px;
+            padding: 15px;
+            background-color: #f0f7ff;
+            border-radius: 8px;
+            box-shadow: 0 1px 6px rgba(0,0,0,0.1);
+            line-height: 1.6;
+            color: #333;
+            border-left: 4px solid #007aff;
+        }
+        .ai-title {
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: #007aff;
+            display: flex;
+            align-items: center;
+        }
+        .ai-title .mui-icon {
+            margin-right: 5px;
+        }
+        /* 多图表容器样式 - 解决空白核心 */
+        .multi-chart-container {
+            display: flex;
+            flex-direction: column;
+            gap: 15px; /* 减小间距避免过大空白 */
+        }
+        /* 数据不足时的提示样式 */
+        .no-data提示 {
+            text-align: center;
+            padding: 30px 15px;
+            color: #999;
+            font-size: 15px;
+        }
+        /* 导航栏样式统一 */
+        .mui-bar-nav {
+            background-color: #007aff;
+        }
+        .mui-bar-nav .mui-title,
+        .mui-bar-nav .mui-btn-link {
+            color: #fff;
+        }
+    </style>
+    <script type="text/javascript" charset="utf-8">
+        mui.init();
+        
+        mui.plusReady(function() {
+            const self = plus.webview.currentWebview();
+            const caseType = self.caseType || '甲状腺手术';
+            
+            // 更新标题
+            document.querySelector('.mui-title').textContent = caseType + '康复趋势';
+            document.querySelector('.chart-title').textContent = caseType + '指标变化趋势';
+            
+            // 返回按钮
+            document.getElementById('backBtn').addEventListener('tap', function() {
+                mui.back();
+            });
+            
+            // 生成趋势图表
+            generateTrendChart(caseType);
+        });
+        
+        // 生成趋势图表（修复空白核心逻辑）
+        function generateTrendChart(caseType) {
+            // 获取容器元素
+            const thyroidContainer = document.getElementById('thyroidCharts');
+            const hemiplegiaContainer = document.getElementById('hemiplegiaCharts');
+            const chartContainer = document.querySelector('.chart-container');
+            
+            // 初始化所有容器隐藏
+            thyroidContainer.style.display = 'none';
+            hemiplegiaContainer.style.display = 'none';
+            
+            // 从本地存储获取历史数据
+            const historyReports = JSON.parse(localStorage.getItem('historyReports') || '[]');
+            const caseReports = historyReports
+                .filter(report => report.data.caseType === caseType)
+                .sort((a, b) => new Date(a.timestamp) - new Date(b.timestamp));
+            
+            // 数据不足时的处理（解决空白关键）
+            if (caseReports.length < 2) {
+                // 清空图表容器内容，避免残留空白
+                chartContainer.innerHTML = `
+                    <div class="chart-title">${caseType}指标变化趋势</div>
+                    <div class="no-data提示">
+                        暂无足够的历史数据生成趋势图表<br>
+                        请完成2次以上评估后再查看
+                    </div>
+                `;
+                // 隐藏分析和建议区域
+                document.querySelector('.trend-analysis').style.display = 'none';
+                document.querySelector('.ai-suggestion').style.display = 'none';
+                return;
+            }
+            
+            // 显示分析和建议区域
+            document.querySelector('.trend-analysis').style.display = 'block';
+            document.querySelector('.ai-suggestion').style.display = 'block';
+            
+            // 准备图表数据
+            const labels = caseReports.map(report => {
+                const date = new Date(report.timestamp);
+                return `${date.getMonth()+1}/${date.getDate()}`;
+            });
+            
+            // 甲状腺手术图表处理
+            if (caseType === '甲状腺手术') {
+                thyroidContainer.style.display = 'flex'; // 仅显示当前类型容器
+                const systolicData = caseReports.map(report => 
+                    parseInt(report.data.bloodPressure.split('/')[0])
+                );
+                const diastolicData = caseReports.map(report => 
+                    parseInt(report.data.bloodPressure.split('/')[1])
+                );
+                const calciumData = caseReports.map(report => 
+                    parseFloat(report.data.calciumLevel)
+                );
+
+                // 收缩压图表
+                new Chart(document.getElementById('systolicChart').getContext('2d'), {
+                    type: 'line',
+                    data: {
+                        labels: labels,
+                        datasets: [{
+                            label: '收缩压',
+                            data: systolicData,
+                            borderColor: 'rgba(54, 162, 235, 1)',
+                            backgroundColor: 'rgba(54, 162, 235, 0.1)',
+                            tension: 0.3,
+                            fill: false
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false, // 关键：取消宽高比限制
+                        scales: {
+                            y: {
+                                beginAtZero: false,
+                                title: { display: true, text: '收缩压 (mmHg)' }
+                            }
+                        }
+                    }
+                });
+
+                // 舒张压图表
+                new Chart(document.getElementById('diastolicChart').getContext('2d'), {
+                    type: 'line',
+                    data: {
+                        labels: labels,
+                        datasets: [{
+                            label: '舒张压',
+                            data: diastolicData,
+                            borderColor: 'rgba(75, 192, 192, 1)',
+                            backgroundColor: 'rgba(75, 192, 192, 0.1)',
+                            tension: 0.3,
+                            fill: false
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            y: {
+                                beginAtZero: false,
+                                title: { display: true, text: '舒张压 (mmHg)' }
+                            }
+                        }
+                    }
+                });
+
+                // 血钙水平图表
+                new Chart(document.getElementById('calciumChart').getContext('2d'), {
+                    type: 'line',
+                    data: {
+                        labels: labels,
+                        datasets: [{
+                            label: '血钙水平',
+                            data: calciumData,
+                            borderColor: 'rgba(153, 102, 255, 1)',
+                            backgroundColor: 'rgba(153, 102, 255, 0.1)',
+                            tension: 0.3,
+                            fill: false
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            y: {
+                                beginAtZero: false,
+                                title: { display: true, text: '血钙水平 (mmol/L)' }
+                            }
+                        }
+                    }
+                });
+            } 
+            // 偏瘫图表处理
+            else if (caseType === '偏瘫') {
+                hemiplegiaContainer.style.display = 'flex'; // 仅显示当前类型容器
+                
+                // 肌力趋势图表
+                const muscleData = caseReports.map(report => parseInt(report.data.muscleStrength));
+                new Chart(document.getElementById('muscleTrendChart').getContext('2d'), {
+                    type: 'line',
+                    data: {
+                        labels: labels,
+                        datasets: [{
+                            label: '肌力评估（级）',
+                            data: muscleData,
+                            borderColor: 'rgba(255, 99, 132, 1)',
+                            backgroundColor: 'rgba(255, 99, 132, 0.1)',
+                            tension: 0.3,
+                            fill: true
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: { y: { beginAtZero: true, max: 5 } },
+                        plugins: { title: { display: true, text: '肌力变化趋势' } }
+                    }
+                });
+
+                // 关节活动度趋势图表
+                const jointData = caseReports.map(report => parseInt(report.data.jointActivity));
+                new Chart(document.getElementById('jointTrendChart').getContext('2d'), {
+                    type: 'line',
+                    data: {
+                        labels: labels,
+                        datasets: [{
+                            label: '关节活动度（%）',
+                            data: jointData,
+                            borderColor: 'rgba(255, 159, 64, 1)',
+                            backgroundColor: 'rgba(255, 159, 64, 0.1)',
+                            tension: 0.3,
+                            fill: true
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: { y: { beginAtZero: true, max: 100 } },
+                        plugins: { title: { display: true, text: '关节活动度变化趋势' } }
+                    }
+                });
+
+                // 平衡能力趋势图表
+                const balanceData = caseReports.map(report => parseInt(report.data.balanceAbility));
+                new Chart(document.getElementById('balanceTrendChart').getContext('2d'), {
+                    type: 'line',
+                    data: {
+                        labels: labels,
+                        datasets: [{
+                            label: '平衡能力（分）',
+                            data: balanceData,
+                            borderColor: 'rgba(75, 192, 192, 1)',
+                            backgroundColor: 'rgba(75, 192, 192, 0.1)',
+                            tension: 0.3,
+                            fill: true
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: { y: { beginAtZero: true, max: 10 } },
+                        plugins: { title: { display: true, text: '平衡能力变化趋势' } }
+                    }
+                });
+            }
+            
+            // 生成趋势分析和AI建议
+            generateTrendAnalysis(caseType, caseReports);
+            generateAiSuggestions(caseType, caseReports);
+        }
+        
+        // 生成趋势分析
+        function generateTrendAnalysis(caseType, reports) {
+            const analysisEl = document.querySelector('.trend-analysis');
+            let analysis = '<div class="analysis-title">趋势分析</div>';
+            
+            if (caseType === '甲状腺手术') {
+                const last = reports[reports.length - 1].data;
+                const first = reports[0].data;
+                const systolicChange = parseInt(last.bloodPressure.split('/')[0]) - parseInt(first.bloodPressure.split('/')[0]);
+                
+                analysis += `<p>1. 血压趋势：${systolicChange < 0 ? '整体呈下降趋势，控制良好' : '略有上升，建议注意饮食调整'}</p>`;
+                analysis += `<p>2. 血钙水平：${last.calciumLevel >= 2.1 && last.calciumLevel <= 2.6 ? '当前处于正常范围' : '需关注波动情况'}</p>`;
+                analysisEl.innerHTML = analysis;
+            } else if (caseType === '偏瘫') {
+                const last = reports[reports.length - 1].data;
+                const first = reports[0].data;
+                const muscleChange = parseInt(last.muscleStrength) - parseInt(first.muscleStrength);
+                const jointChange = parseInt(last.jointActivity) - parseInt(first.jointActivity);
+                
+                analysis += `<p>1. 肌力趋势：${muscleChange > 0 ? `提升${muscleChange}级，恢复情况良好` : '基本持平，建议加强针对性训练'}</p>`;
+                analysis += `<p>2. 关节活动度：${jointChange > 0 ? `提升${jointChange}%，活动能力改善` : '改善不明显，需增加活动训练'}</p>`;
+                analysisEl.innerHTML = analysis;
+            }
+        }
+        
+        // 生成AI建议
+        function generateAiSuggestions(caseType, reports) {
+            const aiEl = document.querySelector('.ai-suggestion .ai-content');
+            let suggestion = '';
+            
+            if (caseType === '甲状腺手术') {
+                suggestion = `
+                    <p>1. 饮食建议：减少高盐食物摄入，每日盐摄入量控制在5g以内</p>
+                    <p>2. 复查提醒：建议术后1个月、3个月各进行一次甲状腺功能复查</p>
+                    <p>3. 注意事项：如出现声音嘶哑加重或手脚麻木，应及时就医</p>
+                `;
+            } else if (caseType === '偏瘫') {
+                suggestion = `
+                    <p>1. 肌力训练：每日进行3组抗阻训练，每组10-15次，逐步增加强度</p>
+                    <p>2. 关节活动：每天进行关节全范围活动训练，预防关节挛缩</p>
+                    <p>3. 平衡练习：可先从静态平衡开始，逐步过渡到动态平衡训练</p>
+                `;
+            }
+            
+            aiEl.innerHTML = suggestion;
+        }
+    </script>
+</head>
+<body>
+    <!-- 顶部导航栏 -->
+    <header class="mui-bar mui-bar-nav">
+        <button id="backBtn" class="mui-btn mui-btn-link mui-icon mui-icon-left-nav mui-pull-left"></button>
+        <h1 class="mui-title">康复趋势</h1>
+    </header>
+    
+    <!-- 页面内容 -->
+    <div class="mui-content">
+        <!-- 图表区域 -->
+        <div class="chart-container">
+            <div class="chart-title">指标变化趋势</div>
+            
+            <!-- 甲状腺手术图表容器 -->
+            <div id="thyroidCharts" class="multi-chart-container">
+                <canvas id="systolicChart"></canvas>
+                <canvas id="diastolicChart"></canvas>
+                <canvas id="calciumChart"></canvas>
+            </div>
+            
+            <!-- 偏瘫图表容器 -->
+            <div id="hemiplegiaCharts" class="multi-chart-container">
+                <canvas id="muscleTrendChart"></canvas>
+                <canvas id="jointTrendChart"></canvas>
+                <canvas id="balanceTrendChart"></canvas>
+            </div>
+        </div>
+        
+        <!-- 趋势分析 -->
+        <div class="trend-analysis">
+            <div class="analysis-title">趋势分析</div>
+            <p>加载中...</p>
+        </div>
+        
+        <!-- AI建议 -->
+        <div class="ai-suggestion">
+            <div class="ai-title">
+                <span class="mui-icon mui-icon-lightbulb"></span>
+                AI康复建议
+            </div>
+            <div class="ai-content">
+                <p>加载中...</p>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no" />
+    <title>数据表</title>
+    <script src="js/mui.min.js"></script>
+    <link href="css/mui.min.css" rel="stylesheet"/>
+    <style>
+        .data-container {
+            margin: 15px;
+            padding: 15px;
+            background-color: #fff;
+            border-radius: 8px;
+            box-shadow: 0 1px 6px rgba(0,0,0,0.1);
+        }
+        .data-title {
+            text-align: center;
+            margin-bottom: 20px;
+            color: #333;
+            font-size: 18px;
+            font-weight: bold;
+        }
+        .data-list {
+            margin-bottom: 15px;
+        }
+        .data-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #eee;
+        }
+        .data-item:last-child {
+            border-bottom: none;
+        }
+        .data-label {
+            color: #666;
+        }
+        .data-value {
+            font-weight: bold;
+        }
+        .report-container {
+            margin: 15px;
+            padding: 15px;
+            background-color: #fff;
+            border-radius: 8px;
+            box-shadow: 0 1px 6px rgba(0,0,0,0.1);
+            line-height: 1.6;
+            color: #333;
+        }
+        .report-title {
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: #007aff;
+        }
+    </style>
+    <script type="text/javascript" charset="utf-8">
+        mui.init();
+        
+        mui.plusReady(function() {
+            // 返回按钮点击事件
+            document.getElementById('backBtn').addEventListener('tap', function() {
+                mui.back();
+            });
+            
+            // 确认按钮点击事件
+            document.getElementById('confirmBtn').addEventListener('tap', function() {
+                mui.toast('已确认查看报告');
+                mui.openWindow({
+                    url: 'index.html', // 目标页面地址
+                    id: 'index.html', // 目标页面标识
+                    styles: {
+                        top: '0px', // 新页面顶部位置
+                        bottom: '0px' // 新页面底部位置
+                    }
+                });
+            });
+        });
+    </script>
+</head>
+<body>
+    <!-- 顶部导航栏 -->
+    <header class="mui-bar mui-bar-nav">
+        <button id="backBtn" class="mui-btn mui-btn-link mui-icon mui-icon-left-nav mui-pull-left"></button>
+        <h1 class="mui-title">数据表</h1>
+    </header>
+    
+    <!-- 页面内容 -->
+    <div class="mui-content" style="padding-top: 44px; padding-bottom: 60px;">
+        <!-- 数据列表区域 -->
+        <div class="data-container">
+            <div class="data-title">数据详情</div>
+            <div class="data-list">
+                <div class="data-item">
+                    <span class="data-label">时间点</span>
+                    <span class="data-value">6</span>
+                </div>
+                <div class="data-item">
+                    <span class="data-label">A 类型数据</span>
+                    <span class="data-value">60</span>
+                </div>
+                <div class="data-item">
+                    <span class="data-label">B 类型数据</span>
+                    <span class="data-value">35</span>
+                </div>
+                <div class="data-item">
+                    <span class="data-label">时间点</span>
+                    <span class="data-value">12</span>
+                </div>
+                <div class="data-item">
+                    <span class="data-label">A 类型数据</span>
+                    <span class="data-value">55</span>
+                </div>
+                <div class="data-item">
+                    <span class="data-label">B 类型数据</span>
+                    <span class="data-value">40</span>
+                </div>
+            </div>
+            <button class="mui-btn mui-btn-link mui-pull-right" id="showMoreBtn">
+                查看更多 <span class="mui-icon mui-icon-arrowdown"></span>
+            </button>
+        </div>
+        
+        <!-- 报告区域 -->
+        <div class="report-container">
+            <div class="report-title">报告分析</div>
+            <p>个人血压监测数据报告（每 2 小时）：A 血压在监测时间段内整体处于正常范围，波动较小；B 血压有一定波动，其中在 [具体时间] 等时刻有轻微升高，为后续健康监测提供参考。</p>
+        </div>
+    </div>
+    
+    <!-- 底部按钮 -->
+    <div class="mui-bar mui-bar-footer" style="background-color: #fff; padding: 10px;">
+        <button id="confirmBtn" class="mui-btn mui-btn-primary mui-btn-block">确认</button>
+    </div>
+</body>
+</html>
+    

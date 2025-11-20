@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no" />
+    <title>医疗康伴系统</title>
+    <script src="js/mui.min.js"></script>
+    <link href="css/mui.min.css" rel="stylesheet"/>
+    <style>
+        .mui-content {
+            background-color: #f5f5f5;
+            padding-top: 44px;
+            height: 100%;
+            box-sizing: border-box;
+        }
+        .header {
+            text-align: center;
+            padding: 30px 15px;
+        }
+        .header h1 {
+            color: #333;
+            font-size: 22px;
+            margin-bottom: 10px;
+        }
+        .header p {
+            color: #666;
+            font-size: 14px;
+        }
+        .button-container {
+            padding: 0 15px;
+        }
+        .custom-btn {
+            width: 100%;
+            padding: 15px;
+            border-radius: 8px;
+            border: none;
+            color: white;
+            font-size: 16px;
+            font-weight: bold;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+        .case-selection {
+            display: none;
+            padding: 15px;
+        }
+        .case-item {
+            background-color: white;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+    </style>
+    <script type="text/javascript" charset="utf-8">
+        mui.init();
+        
+        mui.plusReady(function() {
+            // 报告生成按钮
+            document.getElementById('reportBtn').addEventListener('tap', function() {
+                const caseSelection = document.querySelector('.case-selection');
+                caseSelection.style.display = caseSelection.style.display === 'block' ? 'none' : 'block';
+            });
+            
+            // 甲状腺手术病例选择
+            document.getElementById('thyroidCase').addEventListener('tap', function() {
+                mui.openWindow({
+                    url: 'questionnaire.html',
+                    id: 'questionnaire.html',
+                    extras: { caseType: 'thyroid' },
+                    styles: { top: '0px', bottom: '0px' }
+                });
+            });
+            
+            // 偏瘫病例选择
+            document.getElementById('hemiplegiaCase').addEventListener('tap', function() {
+                mui.openWindow({
+                    url: 'questionnaire.html',
+                    id: 'questionnaire.html',
+                    extras: { caseType: 'hemiplegia' },
+                    styles: { top: '0px', bottom: '0px' }
+                });
+            });
+            
+            // 历史报告按钮
+            document.getElementById('historyBtn').addEventListener('tap', function() {
+                mui.openWindow({
+                    url: 'history_reports.html',
+                    id: 'history_reports.html',
+                    styles: { top: '0px', bottom: '0px' }
+                });
+            });
+
+            // 康复趋势报告按钮
+            document.getElementById('trendBtn').addEventListener('tap', function() {
+                mui.openWindow({
+                    url: 'trend_report_selector.html',
+                    id: 'trend_report_selector.html',
+                    styles: { top: '0px', bottom: '0px' }
+                });
+            });
+        });
+    </script>
+</head>
+<body>
+    <header class="mui-bar mui-bar-nav">
+        <h1 class="mui-title">医疗康伴系统</h1>
+    </header>
+    
+    <div class="mui-content">
+        <div class="header">
+            <h1>欢迎使用康伴系统</h1>
+            <p>请选择需要进行的操作</p>
+        </div>
+        
+        <div class="button-container">
+            <button id="reportBtn" class="custom-btn" style="background-color: green;">
+                康复报告生成
+            </button>
+            
+            <button id="historyBtn" class="custom-btn" style="background-color: #007aff; margin-top: 20px;">
+                历史报告查看
+            </button>
+
+            <button id="trendBtn" class="custom-btn" style="background-color: #ff9500; margin-top: 20px;">
+                康复趋势分析
+            </button>
+        </div>
+        
+        <!-- 病例类型选择区域 -->
+        <div class="case-selection">
+            <div class="case-item" id="thyroidCase">
+                <h4>甲状腺手术康复评估</h4>
+                <p>针对甲状腺手术后的康复指标评估</p>
+            </div>
+            <div class="case-item" id="hemiplegiaCase">
+                <h4>偏瘫康复评估</h4>
+                <p>针对偏瘫患者的康复训练评估</p>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
